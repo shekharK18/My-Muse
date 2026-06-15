@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Custom Design</title>
+    
+    <!-- Importing elegant fashion-forward fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&family=Montserrat:wght@200;300;400&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-ivory: #FAF9F6;
+            --text-charcoal: #2C2A29;
+            --accent-blush: #E6C5C0;
+            --accent-gold: #C5A059;
+            --card-white: #FFFFFF;
+            
+            --terminal-bg: #0d1117;
+            --terminal-green: #00ff00;
+            
+            --font-serif: 'Playfair Display', serif;
+            --font-sans: 'Montserrat', sans-serif;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden;
+            background: var(--terminal-bg);
+            font-family: var(--font-sans);
+            color: var(--text-charcoal);
+        }
+
+        /* --- DevOps Terminal Styles --- */
+        #devops-world {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--terminal-bg); color: var(--terminal-green);
+            font-family: 'Courier New', Courier, monospace;
+            display: flex; flex-direction: column; justify-content: center;
+            padding: 10%; box-sizing: border-box; font-size: 1.1rem;
+            transition: opacity 1.5s ease, visibility 1.5s; z-index: 50;
+        }
+        #devops-world.fade-out { opacity: 0; visibility: hidden; }
+        
+        .terminal-line { margin: 0.5rem 0; text-shadow: 0 0 5px rgba(0,255,0,0.5); }
+        .input-line { display: flex; align-items: center; margin-top: 1rem; }
+        .input-line.hidden { display: none; }
+        .prompt { margin-right: 10px; font-weight: bold; }
+        #museInput { 
+            background: transparent; border: none; color: var(--terminal-green); 
+            font-family: 'Courier New', Courier, monospace; font-size: 1.1rem; 
+            outline: none; flex-grow: 1; text-shadow: 0 0 5px rgba(0,255,0,0.5);
+        }
+        .error { color: #ff3333; margin-top: 1rem; text-shadow: 0 0 5px rgba(255,51,51,0.5); }
+
+        /* --- Fashion World Base --- */
+        #fashion-world {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, #FFFFFF 0%, var(--bg-ivory) 100%);
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; visibility: hidden; transition: opacity 2s ease; z-index: 10;
+        }
+        #fashion-world.show { opacity: 1; visibility: visible; }
+        }
+
+        /* --- Intro Screen --- */
+        .intro-container {
+            position: absolute;
+            text-align: center;
+            z-index: 10;
+            transition: opacity 1.5s ease, transform 1.5s ease;
+        }
+
+        .intro-container.hidden {
+            opacity: 0;
+            transform: translateY(-20px);
+            pointer-events: none;
+        }
+
+        .eyebrow {
+            font-size: 0.75rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--accent-gold);
+            margin-bottom: 1rem;
+            opacity: 0;
+        }
+        #fashion-world.show .eyebrow { animation: fadeSlideUp 1s ease-out 0.2s forwards; }
+
+        .title {
+            font-family: var(--font-serif);
+            font-size: 3.5rem;
+            font-weight: 400;
+            font-style: italic;
+            margin: 0 0 2rem 0;
+            color: var(--text-charcoal);
+            opacity: 0;
+        }
+        #fashion-world.show .title { animation: fadeSlideUp 1s ease-out 0.5s forwards; }
+
+        .reveal-btn {
+            background: transparent;
+            border: 1px solid var(--text-charcoal);
+            color: var(--text-charcoal);
+            padding: 12px 32px;
+            font-family: var(--font-sans);
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+        }
+        #fashion-world.show .reveal-btn { animation: fadeSlideUp 1s ease-out 0.8s forwards; }
+
+        .reveal-btn:hover {
+            background: var(--text-charcoal);
+            color: var(--bg-ivory);
+            box-shadow: 0 0 15px var(--accent-gold), 0 10px 20px rgba(0, 0, 0, 0.2);
+            transform: translateY(-3px);
+            border-color: var(--accent-gold);
+        }
+
+        /* --- The Main Editorial Card --- */
+        .editorial-card {
+            position: absolute;
+            width: 90%;
+            max-width: 500px;
+            background: var(--card-white);
+            padding: 3rem 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            opacity: 0;
+            transform: translateY(30px) scale(0.95);
+            transition: opacity 1.5s ease, transform 1.5s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 1.5s ease;
+            pointer-events: none;
+        }
+
+        .editorial-card.show {
+            opacity: 1;
+            transform: perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1);
+            pointer-events: auto;
+        }
+
+        .editorial-card::before {
+            content: '';
+            position: absolute;
+            top: 10px; left: 10px; right: 10px; bottom: 10px;
+            border: 1px solid var(--accent-blush);
+            pointer-events: none;
+        }
+
+        .card-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            display: inline-block;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .card-heading {
+            font-family: var(--font-serif);
+            font-size: 2rem;
+            margin: 0 0 1rem 0;
+            line-height: 1.3;
+        }
+
+        .card-body {
+            font-size: 0.95rem;
+            line-height: 1.8;
+            color: #555;
+            margin-bottom: 2rem;
+        }
+
+        .signature {
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-size: 1.2rem;
+            color: var(--accent-gold);
+            margin-top: 1rem;
+        }
+
+        /* --- Dynamic Python API Poem Box --- */
+        .poem-box {
+            background: #f8f5f2;
+            border-left: 4px solid var(--accent-gold);
+            padding: 1rem;
+            margin: 1.5rem 0;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            color: var(--text-charcoal);
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+
+        /* --- Cute Interactive Button --- */
+        .heart-btn {
+            background: var(--accent-blush);
+            color: var(--text-charcoal);
+            border: 2px solid var(--accent-blush);
+            padding: 10px 24px;
+            font-family: var(--font-sans);
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1.5rem;
+            animation: pulseBtn 2s infinite;
+            outline: none;
+        }
+        .heart-btn:hover {
+            transform: scale(1.05);
+            animation: none;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            background: var(--accent-gold);
+            border-color: var(--accent-gold);
+            color: #fff;
+        }
+        @keyframes pulseBtn {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(230, 197, 192, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(230, 197, 192, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(230, 197, 192, 0); }
+        }
+
+        /* --- Interactive Popups (Secrets Game) --- */
+        .secret-item {
+            position: absolute; font-size: 1.8rem; cursor: pointer; z-index: 15;
+            animation: riseUp linear forwards; transition: transform 0.3s;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.1));
+        }
+        .secret-item:hover { transform: scale(1.4); }
+
+        .modal-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(44, 42, 41, 0.5); backdrop-filter: blur(4px);
+            z-index: 100; display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+        }
+        .modal-overlay.show { opacity: 1; pointer-events: auto; }
+        
+        .modal-content {
+            background: var(--card-white); padding: 3rem 2rem; border: 1px solid var(--accent-gold);
+            max-width: 400px; width: 85%; text-align: center; border-radius: 4px;
+            transform: translateY(20px); transition: transform 0.4s ease;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        .modal-overlay.show .modal-content { transform: translateY(0); }
+        
+        .modal-btn {
+            background: var(--text-charcoal); color: var(--bg-ivory); border: none; padding: 12px 32px; 
+            font-family: var(--font-sans); font-size: 0.85rem; letter-spacing: 2px; text-transform: uppercase;
+            cursor: pointer; transition: all 0.4s ease; margin-top: 1rem;
+        }
+        .modal-btn:hover { background: var(--accent-gold); }
+
+        #modalIcon {
+            display: inline-block;
+            animation: bounceIcon 2s infinite ease-in-out;
+        }
+
+        /* --- Magic Cursor Trail --- */
+        .cursor-trail {
+            position: absolute; pointer-events: none; font-size: 1.5rem;
+            animation: trailFade 1s linear forwards; z-index: 9999;
+            text-shadow: 0 0 5px rgba(255,192,203,0.5);
+        }
+        @keyframes trailFade {
+            0% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; }
+            100% { transform: translate(-50%, -100%) scale(0.3) rotate(45deg); opacity: 0; }
+        }
+
+        /* --- Mini-Game Level Styles --- */
+        #minigame-world {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at top, var(--bg-ivory) 0%, #e8dcd8 100%);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            opacity: 0; visibility: hidden; transition: opacity 1.5s ease; z-index: 30; overflow: hidden;
+        }
+        #minigame-world.show { opacity: 1; visibility: visible; }
+        
+        .minigame-title { font-family: var(--font-serif); font-size: 2.5rem; color: var(--text-charcoal); margin-bottom: 1rem; z-index: 10; text-align: center; }
+        .minigame-subtitle { font-family: var(--font-sans); color: #555; z-index: 10; text-align: center; margin-bottom: 2rem; font-size: 1.1rem; }
+        
+        .progress-container {
+            width: 80%; max-width: 500px; height: 25px; background: rgba(255,255,255,0.6);
+            border-radius: 20px; overflow: hidden; box-shadow: inset 0 2px 10px rgba(0,0,0,0.05); z-index: 10;
+            border: 2px solid var(--accent-blush);
+        }
+        .progress-bar {
+            height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent-blush), var(--accent-gold));
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .game-item {
+            position: absolute; font-size: 3rem; cursor: pointer; user-select: none;
+            animation: floatUp linear forwards; z-index: 5;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.15));
+            transition: transform 0.2s;
+        }
+        .game-item:hover { transform: scale(1.2); }
+        @keyframes floatUp {
+            0% { transform: translateY(110vh) rotate(-20deg); }
+            100% { transform: translateY(-20vh) rotate(20deg); }
+        }
+        
+        .hidden-btn { display: none; }
+        .show-btn { display: block; animation: fadeSlideUp 1s ease-out forwards; z-index: 10; margin-top: 2rem; opacity: 0; }
+
+        /* --- Heart Provisioning World Styles --- */
+        #heart-world {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, #ffd1dc 0%, #ffb6c1 100%);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            opacity: 0; visibility: hidden; transition: opacity 1.5s ease; z-index: 25; overflow: hidden;
+        }
+        #heart-world.show { opacity: 1; visibility: visible; }
+        
+        .big-heart {
+            font-size: 8rem; cursor: pointer; user-select: none;
+            transition: transform 0.1s; animation: heartbeat 2s infinite;
+            filter: drop-shadow(0 10px 20px rgba(255,0,100,0.3));
+        }
+        .big-heart:active { transform: scale(0.9); }
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        .charge-bar-container {
+            width: 60%; max-width: 300px; height: 15px; background: rgba(255,255,255,0.5);
+            border-radius: 10px; margin-top: 2rem; overflow: hidden;
+        }
+        .charge-bar {
+            height: 100%; width: 0%; background: #ff4d6d;
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* --- Enhanced Final Card Styles --- */
+        .polaroid {
+            background: #fff; padding: 10px 10px 20px 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            transform: rotate(-3deg); margin: 0 auto 1.5rem auto;
+            width: 100px; border: 1px solid #f0f0f0; transition: transform 0.3s ease;
+        }
+        .polaroid:hover { transform: rotate(0deg) scale(1.05); }
+        .polaroid-img {
+            background: #fdfbfb; height: 90px; display: flex; align-items: center; 
+            justify-content: center; font-size: 2.5rem; border: 1px solid #f5f5f5;
+        }
+        .polaroid-caption { font-family: 'Courier New', Courier, monospace; font-size: 0.7rem; margin-top: 8px; color: #777; }
+        
+        .card-heading.gradient {
+            background: linear-gradient(45deg, var(--accent-gold), #ff758c);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        /* --- Network / Thread Weaving World Styles --- */
+        #network-world {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--text-charcoal);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            opacity: 0; visibility: hidden; transition: opacity 1.5s ease; z-index: 20; overflow: hidden;
+        }
+        #network-world.show { opacity: 1; visibility: visible; }
+        #networkCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+        .network-ui { z-index: 10; text-align: center; color: var(--bg-ivory); pointer-events: none; }
+
+        /* --- Floating Aesthetics --- */
+        #particles {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .sparkle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0;
+            animation: rise 5s ease-in forwards;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes bounceIcon {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-10px) scale(1.1); }
+        }
+
+        @keyframes rise {
+            0% { transform: translateY(0) scale(0.5); opacity: 0; }
+            20% { opacity: 0.6; }
+            100% { transform: translateY(-100vh) scale(1.2); opacity: 0; }
+        }
+
+        @keyframes riseUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+        }
+
+        @keyframes fadeSlideUp {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. DEVOPS TERMINAL WORLD -->
+    <div id="devops-world">
+        <div id="terminalText"></div>
+        <div class="input-line hidden" id="inputLine">
+            <span class="prompt">shahil@devops-server:~#</span> 
+            <input type="text" id="museInput" autocomplete="off" placeholder="Enter Muse's Name..." />
+        </div>
+        <div id="errorMsg" class="error hidden"></div>
+    </div>
+
+    <!-- 2. MINIGAME WORLD -->
+    <div id="minigame-world">
+        <h2 class="minigame-title">The Integration Pipeline</h2>
+        <p class="minigame-subtitle">Catch the floating code and fashion elements to compile the masterpiece!<br>(Click them before they float away!)</p>
+        <div class="progress-container">
+            <div id="progressBar" class="progress-bar"></div>
+        </div>
+        <button id="finishGameBtn" class="reveal-btn hidden-btn" style="margin-top: 3rem; background: var(--card-white);">Proceed to Reveal ✨</button>
+    </div>
+
+    <!-- 3. HEART PROVISIONING WORLD -->
+    <div id="heart-world">
+        <h2 class="minigame-title" style="font-size: 2.2rem; color: #d00000;">Provisioning the Heart Server</h2>
+        <p class="minigame-subtitle" style="color: #800000;">Click the heart to fully charge the romance drive!</p>
+        <div class="big-heart" id="bigHeart">💖</div>
+        <div class="charge-bar-container"><div id="chargeBar" class="charge-bar"></div></div>
+        <button id="finishHeartBtn" class="reveal-btn hidden-btn" style="margin-top: 2rem; background: var(--card-white);">Boot Up Network 🚀</button>
+    </div>
+
+    <!-- 4. NETWORK WEAVING WORLD (DEVOPS + FASHION) -->
+    <div id="network-world">
+        <canvas id="networkCanvas"></canvas>
+        <div class="network-ui">
+            <h2 class="minigame-title" style="color: var(--accent-gold); font-size: 2.2rem;">Weaving the Infrastructure</h2>
+            <p class="minigame-subtitle" style="color: #ddd;">Move your mouse to connect the DevOps Nodes with Fashion Threads.</p>
+        </div>
+    </div>
+
+    <!-- 5. FASHION DESIGN WORLD (FINAL REVEAL) -->
+    <div id="fashion-world">
+        <!-- Background Particles Container -->
+        <div id="particles"></div>
+
+        <!-- Intro Screen -->
+        <div class="intro-container" id="intro">
+            <div class="eyebrow">Deployment Successful</div>
+            <h1 class="title">The Perfect Fit</h1>
+            <button class="reveal-btn" id="revealBtn">Compile Final Design 🪄</button>
+        </div>
+
+        <!-- Editorial Reveal Card -->
+        <div class="editorial-card" id="card">
+            <div class="polaroid">
+                <div class="polaroid-img">👩‍❤️‍👨</div>
+                <div class="polaroid-caption">Muse & Engineer</div>
+            </div>
+            <h2 class="card-heading gradient">For My Muse, Amrita</h2>
+            <p class="card-body">
+                In a world of fleeting trends, you are my timeless masterpiece. Every little detail about you, and every moment we share, feels like it was designed perfectly just for us. 
+                <br><br>
+                I love you more than words could ever say.
+            </p>
+            <div class="poem-box" id="poemBox">Fetching live data from backend server...</div>
+            <div class="signature">Yours Always, Shahil</div>
+            <button id="hugBtn" class="heart-btn">Send a Virtual Hug 🧸</button>
+        </div>
+
+        <!-- Custom Modal Popup (Secrets Game) -->
+        <div class="modal-overlay" id="secretModal">
+            <div class="modal-content">
+                <div class="card-icon" style="font-size: 2.5rem; margin-bottom: 0.5rem;" id="modalIcon">💖</div>
+                <h3 style="font-family: var(--font-serif); margin-top: 0; font-size: 1.8rem; font-style: italic;">A Secret Discovered</h3>
+                <p id="modalText" style="line-height: 1.6; color: #555; margin-bottom: 2rem;"></p>
+                <button class="modal-btn" id="closeModal">Keep Exploring</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DEVOPS TERMINAL LOGIC ---
+        const terminalText = document.getElementById('terminalText');
+        const inputLine = document.getElementById('inputLine');
+        const museInput = document.getElementById('museInput');
+        const errorMsg = document.getElementById('errorMsg');
+        
+        const lines = [
+            "> ssh shahil@heart-server",
+            "> Connection established.",
+            "> Running heart_monitor.py... [STATUS: BEATING FAST]",
+            "> Loading DevOps infrastructure... [OK]",
+            "> Synchronizing Fashion patterns... [OK]",
+            "> Merging branches: [devops_engineer] -> [fashion_muse]",
+            "> Compiling 'The_Perfect_Fit.exe' for Production...",
+            "> ERROR: Deployment locked by system.",
+            "> Please enter the Muse's name to authenticate:"
+        ];
+
+        let lineIndex = 0;
+        function typeLine() {
+            if (lineIndex < lines.length) {
+                const p = document.createElement('div');
+                p.className = 'terminal-line';
+                terminalText.appendChild(p);
+                typeCharacters(p, lines[lineIndex], 0, () => {
+                    lineIndex++;
+                    setTimeout(typeLine, 600);
+                });
+            } else {
+                inputLine.classList.remove('hidden');
+                museInput.focus();
+            }
+        }
+
+        function typeCharacters(element, text, charIndex, callback) {
+            if (charIndex < text.length) {
+                element.textContent += text.charAt(charIndex);
+                setTimeout(() => typeCharacters(element, text, charIndex + 1, callback), 35);
+            } else {
+                callback();
+            }
+        }
+
+        // Start the terminal sequence
+        window.onload = () => { setTimeout(typeLine, 1000); };
+
+        // Terminal Authentication
+        museInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                const val = this.value.trim().toLowerCase();
+                if (val === 'amrita') {
+                    errorMsg.classList.add('hidden');
+                    inputLine.classList.add('hidden');
+                    
+                    const success = document.createElement('div');
+                    success.className = 'terminal-line';
+                    success.style.color = '#fff';
+                    success.style.marginTop = '1rem';
+                    success.textContent = "> Authentication successful! Unlocking UI/UX for Amrita...";
+                    terminalText.appendChild(success);
+                    
+                    // Transition to Fashion World
+                    setTimeout(() => {
+                        document.getElementById('devops-world').classList.add('fade-out');
+                        setTimeout(() => {
+                            document.getElementById('devops-world').style.display = 'none';
+                            // Transition to Minigame World instead of Fashion World directly
+                            document.getElementById('minigame-world').classList.add('show');
+                            startMiniGame();
+                        }, 1500);
+                    }, 1500);
+                } else {
+                    errorMsg.classList.remove('hidden');
+                    errorMsg.textContent = "Access Denied. Hint: She's the most beautiful fashion designer.";
+                    this.value = '';
+                }
+            }
+        });
+
+        // --- MINIGAME LOGIC ---
+        let progress = 0;
+        let gameInterval;
+        const progressBar = document.getElementById('progressBar');
+        const finishGameBtn = document.getElementById('finishGameBtn');
+        const minigameWorld = document.getElementById('minigame-world');
+
+        function startMiniGame() {
+            // Spawn an item every 700ms
+            gameInterval = setInterval(spawnGameItem, 700);
+        }
+
+        function spawnGameItem() {
+            if (progress >= 100) return;
+            
+            const item = document.createElement('div');
+            item.className = 'game-item';
+            item.innerText = ['👗', '💻', '🧵', '✨', '💖', '☁️', '🎀'][Math.floor(Math.random() * 7)];
+            
+            // Random starting horizontal position
+            item.style.left = (Math.random() * 80 + 10) + 'vw';
+            
+            // Random float speed
+            const duration = Math.random() * 3 + 4; // 4 to 7 seconds
+            item.style.animationDuration = duration + 's';
+            
+            item.onclick = function(e) {
+                if (progress >= 100) return;
+                progress += 10; // Takes 10 clicks to fill
+                progressBar.style.width = progress + '%';
+                
+                // Visual pop effect
+                this.innerText = '💥';
+                this.style.pointerEvents = 'none';
+                setTimeout(() => this.remove(), 200);
+
+                // Win Condition
+                if (progress >= 100) {
+                    clearInterval(gameInterval);
+                    finishGameBtn.classList.remove('hidden-btn');
+                    finishGameBtn.classList.add('show-btn');
+                    
+                    // Confetti explosion using existing hugBtn logic
+                    hugBtn.click(); // Trigger the heart explosion trick
+                    
+                    // Fade out remaining floaters
+                    document.querySelectorAll('.game-item').forEach(el => el.style.opacity = 0);
+                }
+            };
+            
+            minigameWorld.appendChild(item);
+            setTimeout(() => { if(item.parentNode) item.remove(); }, duration * 1000);
+        }
+
+        finishGameBtn.addEventListener('click', () => {
+            minigameWorld.style.opacity = 0;
+            setTimeout(() => {
+                minigameWorld.style.display = 'none';
+                document.getElementById('heart-world').classList.add('show');
+            }, 1500);
+        });
+
+        // --- HEART PROVISIONING LOGIC ---
+        const bigHeart = document.getElementById('bigHeart');
+        const chargeBar = document.getElementById('chargeBar');
+        const finishHeartBtn = document.getElementById('finishHeartBtn');
+        let heartCharge = 0;
+
+        bigHeart.addEventListener('click', (e) => {
+            if (heartCharge >= 100) return;
+            heartCharge += 15;
+            if (heartCharge > 100) heartCharge = 100;
+            chargeBar.style.width = heartCharge + '%';
+            
+            // Spawn tiny floating hearts on click
+            const tinyHeart = document.createElement('div');
+            tinyHeart.innerText = ['💕', '🌸', '✨'][Math.floor(Math.random() * 3)];
+            tinyHeart.style.position = 'absolute';
+            tinyHeart.style.left = e.clientX + 'px';
+            tinyHeart.style.top = e.clientY + 'px';
+            tinyHeart.style.fontSize = '1.5rem';
+            tinyHeart.style.pointerEvents = 'none';
+            document.body.appendChild(tinyHeart);
+            
+            tinyHeart.animate([
+                { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
+                { transform: `translate(-50%, -150px) scale(0)`, opacity: 0 }
+            ], { duration: 1000, easing: 'ease-out' });
+            setTimeout(() => tinyHeart.remove(), 1000);
+
+            if (heartCharge === 100) {
+                bigHeart.style.animation = 'heartbeat 0.5s infinite'; // beat faster
+                setTimeout(() => {
+                    finishHeartBtn.classList.remove('hidden-btn');
+                    finishHeartBtn.classList.add('show-btn');
+                    hugBtn.click(); // celebratory confetti
+                }, 500);
+            }
+        });
+
+        finishHeartBtn.addEventListener('click', () => {
+            document.getElementById('heart-world').style.opacity = 0;
+            setTimeout(() => {
+                document.getElementById('heart-world').style.display = 'none';
+                document.getElementById('network-world').classList.add('show');
+                initNetworkCanvas();
+            }, 1500);
+        });
+
+        // --- NETWORK WEAVING CANVAS LOGIC ---
+        function initNetworkCanvas() {
+            const canvas = document.getElementById('networkCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            let particlesArray = [];
+            let mouse = { x: null, y: null, radius: 150 };
+
+            window.addEventListener('mousemove', function(event) {
+                mouse.x = event.x;
+                mouse.y = event.y;
+            });
+
+            window.addEventListener('resize', function() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            });
+
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height;
+                    this.size = Math.random() * 3 + 1;
+                    this.speedX = (Math.random() * 2) - 1;
+                    this.speedY = (Math.random() * 2) - 1;
+                }
+                update() {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+                    if (this.x > canvas.width || this.x < 0) this.speedX = -this.speedX;
+                    if (this.y > canvas.height || this.y < 0) this.speedY = -this.speedY;
+                }
+                draw() {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fillStyle = '#C5A059';
+                    ctx.fill();
+                }
+            }
+
+            function init() {
+                particlesArray = [];
+                let numberOfParticles = (canvas.width * canvas.height) / 9000;
+                for (let i = 0; i < numberOfParticles; i++) {
+                    particlesArray.push(new Particle());
+                }
+            }
+
+            function connect() {
+                let opacityValue = 1;
+                for (let a = 0; a < particlesArray.length; a++) {
+                    for (let b = a; b < particlesArray.length; b++) {
+                        let dx = particlesArray[a].x - particlesArray[b].x;
+                        let dy = particlesArray[a].y - particlesArray[b].y;
+                        let distance = Math.sqrt(dx * dx + dy * dy);
+                        
+                        if (distance < 100) {
+                            // Check distance to mouse to light up threads
+                            let mDx = mouse.x - particlesArray[a].x;
+                            let mDy = mouse.y - particlesArray[a].y;
+                            let mDistance = Math.sqrt(mDx*mDx + mDy*mDy);
+                            
+                            opacityValue = 1 - (distance / 100);
+                            ctx.strokeStyle = mDistance < mouse.radius ? `rgba(230, 197, 192, ${opacityValue})` : `rgba(197, 160, 89, ${opacityValue * 0.2})`;
+                            ctx.lineWidth = 1;
+                            ctx.beginPath();
+                            ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+                            ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+                            ctx.stroke();
+                        }
+                    }
+                }
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (let i = 0; i < particlesArray.length; i++) {
+                    particlesArray[i].update();
+                    particlesArray[i].draw();
+                }
+                connect();
+                if(document.getElementById('network-world').classList.contains('show')) {
+                    requestAnimationFrame(animate);
+                }
+            }
+            init(); animate();
+            
+            // Auto transition to the final reveal after 8 seconds of playing with the network
+            setTimeout(() => {
+                document.getElementById('network-world').style.opacity = 0;
+                setTimeout(() => {
+                    document.getElementById('network-world').style.display = 'none';
+                    document.getElementById('fashion-world').classList.add('show');
+                }, 1500);
+            }, 10000);
+        }
+
+        // --- FASHION WORLD LOGIC ---
+        const revealBtn = document.getElementById('revealBtn');
+        const intro = document.getElementById('intro');
+        const card = document.getElementById('card');
+        const particlesContainer = document.getElementById('particles');
+
+        revealBtn.addEventListener('click', () => {
+            intro.classList.add('hidden');
+            setTimeout(() => {
+                card.classList.add('show');
+                createSparkles();
+                fetchBackendPoem(); // Call Python API
+                startSecretGame(); // Start the interactive popups game
+                
+                // Enable 3D tilt effect after the entrance animation finishes
+                setTimeout(() => {
+                    card.addEventListener('mousemove', tiltCard);
+                    card.addEventListener('mouseleave', resetCardTilt);
+                }, 1500);
+            }, 800);
+        });
+
+        async function fetchBackendPoem() {
+            try {
+                const response = await fetch('/api/poem');
+                if(response.ok) {
+                    const data = await response.json();
+                    document.getElementById('poemBox').innerText = data.poem;
+                }
+            } catch (error) {
+                document.getElementById('poemBox').innerText = "You turn fabric into art, while I turn code into reliability—but somehow, you've designed the most beautiful place my heart calls home.\n\nIn every pattern you create and every system I build, I find the same truth: nothing is more perfectly crafted than us.";
+            }
+        }
+
+        function createSparkles() {
+            for(let i = 0; i < 15; i++) { setTimeout(spawnSparkle, Math.random() * 2000); }
+            setInterval(spawnSparkle, 800);
+        }
+
+        function spawnSparkle() {
+            const sparkle = document.createElement('div');
+            sparkle.classList.add('sparkle');
+            const size = Math.random() * 6 + 4;
+            sparkle.style.width = `${size}px`;
+            sparkle.style.height = `${size}px`;
+            sparkle.style.left = `${Math.random() * 100}vw`;
+            sparkle.style.bottom = `-20px`;
+            
+            const colors = ['var(--accent-blush)', 'var(--accent-gold)'];
+            const selectedColor = colors[Math.floor(Math.random() * colors.length)];
+            sparkle.style.background = selectedColor;
+            sparkle.style.boxShadow = `0 0 8px ${selectedColor}`;
+            sparkle.style.animationDuration = `${Math.random() * 3 + 4}s`;
+            
+            particlesContainer.appendChild(sparkle);
+            setTimeout(() => { sparkle.remove(); }, 7000);
+        }
+
+        // --- INTERACTIVE SECRETS GAME (POPUPS) ---
+        const secrets = [
+            { icon: '👗', text: 'You design the most beautiful clothes, but your smile is my absolute favorite look.' },
+            { icon: '💻', text: 'I can automate pipelines, but I can never automate how fast my heart beats for you.' },
+            { icon: '🧵', text: 'Every thread you sew is like the bond we share—strong, beautiful, and perfectly tailored.' },
+            { icon: '☁️', text: 'My love for you is like a cloud server: infinitely scalable and always available.' },
+            { icon: '✨', text: 'You turn raw fabric into art, and you turned my ordinary life into a masterpiece.' }
+        ];
+
+        const secretModal = document.getElementById('secretModal');
+        const modalIcon = document.getElementById('modalIcon');
+        const modalText = document.getElementById('modalText');
+        const closeModalBtn = document.getElementById('closeModal');
+
+        function startSecretGame() {
+            setTimeout(spawnSecretItem, 1000);
+            setInterval(spawnSecretItem, 4500); // Spawns a floating icon every few seconds
+        }
+
+        function spawnSecretItem() {
+            const item = document.createElement('div');
+            item.classList.add('secret-item');
+            const secret = secrets[Math.floor(Math.random() * secrets.length)];
+            item.innerText = secret.icon;
+            
+            // Start near the bottom, random horizontal position
+            item.style.left = (Math.random() * 80 + 10) + 'vw';
+            item.style.bottom = '-50px';
+            
+            const duration = Math.random() * 6 + 8;
+            item.style.animationDuration = `${duration}s`;
+            
+            item.addEventListener('click', () => {
+                showModal(secret.icon, secret.text);
+                item.remove(); // Remove icon once clicked
+            });
+            
+            document.getElementById('fashion-world').appendChild(item);
+            
+            // Clean up if missed
+            setTimeout(() => { if(item.parentNode) item.remove(); }, duration * 1000);
+        }
+
+        function showModal(icon, text) {
+            modalIcon.innerText = icon;
+            modalText.innerText = text;
+            secretModal.classList.add('show');
+        }
+
+        closeModalBtn.addEventListener('click', () => {
+            secretModal.classList.remove('show');
+        });
+
+        // --- NEW: 3D CARD TILT LOGIC ---
+        function tiltCard(e) {
+            card.style.transition = 'transform 0.1s ease, box-shadow 0.1s ease';
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            const rotateX = ((y - centerY) / centerY) * -8;
+            const rotateY = ((x - centerX) / centerX) * 8;
+            
+            card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
+            card.style.boxShadow = `${-rotateY}px ${rotateX}px 30px rgba(0,0,0,0.1)`;
+        }
+
+        function resetCardTilt() {
+            card.style.transition = 'opacity 1.5s ease, transform 0.6s ease, box-shadow 0.6s ease';
+            card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)`;
+            card.style.boxShadow = `0 20px 40px rgba(0, 0, 0, 0.05)`;
+        }
+
+        // --- NEW: MAGIC CURSOR TRAIL ---
+        document.addEventListener('mousemove', function(e) {
+            if (!document.getElementById('fashion-world').classList.contains('show')) return;
+            if (Math.random() < 0.85) return; // Keeps the trail from being too overwhelming
+            
+            const trail = document.createElement('div');
+            trail.className = 'cursor-trail';
+            trail.innerText = ['💖', '✨', '🌸', '🎀', '🦋'][Math.floor(Math.random() * 5)];
+            trail.style.left = e.clientX + 'px';
+            trail.style.top = e.clientY + 'px';
+            document.body.appendChild(trail);
+            
+            setTimeout(() => trail.remove(), 1000);
+        });
+
+        // --- NEW: HUG BUTTON EXPLOSION ---
+        const hugBtn = document.getElementById('hugBtn');
+        hugBtn.addEventListener('click', (e) => {
+            for(let i=0; i<40; i++) {
+                const heart = document.createElement('div');
+                heart.innerText = ['💕', '💖', '🧸', '🌸', '✨'][Math.floor(Math.random() * 5)];
+                heart.style.position = 'fixed';
+                heart.style.left = e.clientX + 'px';
+                heart.style.top = e.clientY + 'px';
+                heart.style.fontSize = (Math.random() * 1.5 + 1) + 'rem';
+                heart.style.pointerEvents = 'none';
+                heart.style.zIndex = 1000;
+                
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = Math.random() * 150 + 50;
+                const tx = Math.cos(angle) * velocity;
+                const ty = Math.sin(angle) * velocity - 100;
+                
+                heart.animate([
+                    { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+                    { transform: `translate(${tx}px, ${ty}px) scale(0)`, opacity: 0 }
+                ], { duration: 1000 + Math.random()*1000, easing: 'ease-out' });
+                
+                document.body.appendChild(heart);
+                setTimeout(() => heart.remove(), 2000);
+            }
+            
+            hugBtn.innerText = "Hug Sent! 🥰";
+            hugBtn.style.background = 'var(--accent-gold)';
+            hugBtn.style.color = '#fff';
+            setTimeout(() => { 
+                hugBtn.innerText = "Send Another Hug 🧸"; 
+                hugBtn.style.background = 'var(--accent-blush)';
+                hugBtn.style.color = 'var(--text-charcoal)';
+            }, 2000);
+        });
+    </script>
+</body>
+</html>
